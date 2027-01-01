@@ -60,3 +60,7 @@ public struct real_ssize_t {
 		return "%zi".printf (this);
 	}
 }
+
+// Fluffy's glibc: the pattern is a search list, and its index knows the matches.
+[CCode (cheader_filename = "glob.h")]
+public const int GLOB_PATHS;

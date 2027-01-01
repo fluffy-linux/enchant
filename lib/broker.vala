@@ -120,9 +120,18 @@ public class EnchantBroker {
 	}
 
 	void load_providers() {
-		string? module_dir = relocate("%s-%s".printf(PKGLIBDIR, ENCHANT_MAJOR_VERSION));
-		if (module_dir != null)
-			this.load_providers_in_dir(module_dir);
+		string? module_dirs = Environment.get_variable("ENCHANT_MODULE_DIR");
+		if (module_dirs == null)
+			module_dirs = relocate("%s-%s".printf(PKGLIBDIR, ENCHANT_MAJOR_VERSION));
+		if (module_dirs == null)
+			return;
+
+		/* The directory can have `*' for a component: every directory that it
+		   matches is searched, so that providers can come from several packages. */
+		var dirs = Posix.Glob();
+		if (dirs.glob(module_dirs, GLOB_PATHS) == 0)
+			foreach (unowned string module_dir in dirs.pathv)
+				this.load_providers_in_dir(module_dir);
 	}
 
 	void load_providers_in_dir(string dir_name) {
